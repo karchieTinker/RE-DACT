@@ -259,6 +259,8 @@ class RedactHandler(BaseHTTPRequestHandler):
         parts = self._parts()
         if self.path in ("/", "/index.html", "/v2", "/ui/index_v2.html"):
             return self._reply(UI_FILE.read_bytes(), mime="text/html; charset=utf-8")
+        if self.path in ("/ui/fonts/inter.woff2", "/ui/fonts/jetbrains-mono.woff2"):
+            return self._reply((UI_FILE.parent / "fonts" / parts[-1]).read_bytes(), mime="font/woff2")
         if parts == ["api", "health"]:
             models = readiness()
             formats = pipeline.SUPPORTED & GateConfig.from_env().allowed_ext

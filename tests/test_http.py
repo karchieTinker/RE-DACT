@@ -28,6 +28,21 @@ def api():
             thread.join()
 
 
+def test_ui_serves_original_fonts_offline(api):
+    root = api.removesuffix("/api")
+    with urlopen(root, timeout=10) as response:
+        html = response.read().decode()
+    for family in ("inter", "jetbrains-mono"):
+        path = f"/ui/fonts/{family}.woff2"
+        assert f'url("{path}")' in html
+        with urlopen(root + path, timeout=10) as response:
+            assert response.headers.get_content_type() == "font/woff2"
+            assert response.read(4) == b"wOF2"
+    with pytest.raises(HTTPError) as exc:
+        urlopen(root + "/ui/fonts/../index_v2.html", timeout=10)
+    assert exc.value.code == 404
+
+
 def get(url):
     with urlopen(url, timeout=10) as response:
         return json.load(response)
